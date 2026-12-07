@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+<script src="../data.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="dot" aria-hidden="true"></span>Token Radar</div>
+  <div class="topmeta"><span id="snap-date"></span><span>DeFiLlama protocol index</span><span>radar-2 model</span></div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1><span id="watch-total">40</span> watchlist protocols,<br>ranked by implied value</h1>
+      <p class="lede">The watchlist is the floor: every protocol with at least $50M of TVL and no token on record. The early radar adds the pre-token protocols below that floor. Implied value is a model, not a promise.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="stat-label">Watchlist covered</span><strong id="stat-watch">40 / 40</strong></div>
+      <div class="stat"><span class="stat-label">Pre-token rows scored</span><strong id="stat-rows">—</strong></div>
+      <div class="stat"><span class="stat-label">Early rows beyond the watchlist</span><strong id="stat-early">—</strong></div>
+      <div class="stat"><span class="stat-label">Live-token protocols set aside</span><strong id="stat-live">—</strong></div>
+    </div>
+  </section>
+
+  <section class="controls" aria-label="Filter the board">
+    <label>Search
+      <input id="q" type="search" placeholder="Search name, category or chain" autocomplete="off">
+    </label>
+    <label>Category
+      <select id="cat"><option value="">All categories</option></select>
+    </label>
+    <div class="toggle" role="group" aria-label="Token status">
+      <span class="toggle-label">Token status</span>
+      <button id="tab-pre" type="button" class="on" aria-pressed="true">Pre-token</button>
+      <button id="tab-live" type="button" aria-pressed="false">Live token</button>
+    </div>
+    <span id="shown" class="shown" aria-live="polite"></span>
+  </section>
+
+  <section class="panel">
+    <p class="panel-note" id="table-note">Pre-token protocols, strongest implied value first. Select a row for its model and farm plan.</p>
+    <div class="table-wrap">
+      <table id="board">
+        <thead>
+          <tr>
+            <th><button type="button" data-sort="rank">Rank</button></th>
+            <th><button type="button" data-sort="name">Protocol</button></th>
+            <th><button type="button" data-sort="tvl">TVL</button></th>
+            <th><button type="button" data-sort="growth">7D</button></th>
+            <th><button type="button" data-sort="age">Age</button></th>
+            <th><button type="button" data-sort="peer">Peer mult</button></th>
+            <th><button type="button" data-sort="value">Implied value</button></th>
+            <th>Token</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <table id="live-board" hidden>
+        <thead>
+          <tr><th>Protocol</th><th>Category</th><th>TVL</th><th>Market cap</th><th>Token</th></tr>
+        </thead>
+        <tbody id="live-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel model">
+    <h2>How the value is worked out</h2>
+    <p>The model is calibrated on the snapshot itself. Take every protocol whose token already trades, divide its market cap by its TVL, and plot that ratio against TVL: big protocols trade at a smaller multiple of TVL than small ones, and the relationship is close to a straight line once both axes are logged. A least-squares line through those points is the peer fit — <span id="fit-line"></span> — and a pre-token protocol's peer multiple is the point on that line at its own TVL, kept between 0.005x and 0.60x. The multiple is then nudged twice: by the protocol's seven-day TVL change (up to +30% for fast growth, down to −30% for a sharp fall) and by how long it has run with no token on record (from 0.60 for a new listing to 1.00 after three years). Implied value is TVL × peer multiple × growth × maturity. No protocol name is special-cased, and a protocol is only called pre-token because the snapshot records no token for it — the record is not proof that none exists.</p>
+  </section>
+</main>
+
+<div id="overlay" class="overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-name">
+    <div class="dlg-head">
+      <div><span id="dlg-rank" class="dlg-rank"></span><h2 id="dlg-name"></h2><p id="dlg-sub" class="dlg-sub"></p></div>
+      <button id="dlg-close" type="button">Close</button>
+    </div>
+    <h3>Implied value</h3>
+    <dl class="breakdown" id="dlg-break"></dl>
+    <p class="recompute" id="dlg-recompute"></p>
+    <h3>Farm plan</h3>
+    <ol class="steps" id="dlg-steps"></ol>
+  </div>
+</div>
+</body>
+</html>
